@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CE-Agent</title>
+  <style>
+/*__INLINE_CSS__*/
+  </style>
+</head>
+<body>
+  <div id="app" class="shell">
+    <!-- Sticky Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="emblem" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <path d="M14 2L24.4 8v12L14 26 3.6 20V8L14 2z" stroke="currentColor" stroke-width="1.8" />
+              <path d="M14 6.5L20.5 10.25v7.5L14 21.5 7.5 17.75v-7.5L14 6.5z" fill="currentColor" fill-opacity="0.18" />
+              <path d="M7.5 11.2h13M7.5 16.8h13" stroke="var(--amber)" stroke-width="1.2" stroke-opacity="0.65" />
+              <circle cx="11" cy="14" r="1.4" fill="var(--ok)" />
+              <circle cx="17" cy="14" r="1.4" fill="var(--ok)" />
+              <circle cx="14" cy="10.2" r="1" fill="var(--amber)" />
+              <circle cx="14" cy="17.8" r="1" fill="var(--amber)" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">
+              <span>CE-Agent</span>
+              <span class="unit-pill">02</span>
+              <span class="ver-pill" id="verPill">v0.1.0</span>
+            </div>
+            <div class="brand-sub" id="statusSub">UNIT-02 // TACTICAL MEMORY LINK</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="pill-btn" id="autoPollBtn" title="自动刷新当前数值 (2s)">
+            <span class="dot"></span><span>Live</span>
+          </button>
+          <button class="icon-btn" id="undoWriteBtn" title="撤销上次写入">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M4 7h8a4 4 0 110 8H9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 4L4 7l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="mini-badge hidden" id="undoCountBadge">0</span>
+          </button>
+          <button class="icon-btn" id="refreshBtn" title="刷新状态">
+            <svg viewBox="0 0 20 20" fill="none"><path d="M16.5 10a6.5 6.5 0 11-1.9-4.6M16.5 3.5v4h-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Attached Process Strip -->
+      <div class="proc-bar" id="procBar">
+        <div class="proc-bar-left" id="procSummary">
+          <span class="status-led off" id="procLed"></span>
+          <span class="proc-label muted">未附加目标进程</span>
+        </div>
+        <div class="proc-bar-right" id="procBarActions">
+          <button class="chip-btn accent-soft" id="quickPickProcBtn">选择进程</button>
+        </div>
+      </div>
+
+      <!-- Segmented Tabs -->
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="scan" role="tab">
+          <span>扫描</span><span class="tab-badge hidden" id="scanBadge">0</span>
+        </button>
+        <button class="tab" data-tab="process" role="tab">进程</button>
+        <button class="tab" data-tab="memory" role="tab">内存 / 指针</button>
+        <button class="tab" data-tab="freeze" role="tab">
+          <span>冻结</span><span class="tab-badge hidden" id="freezeBadge">0</span>
+        </button>
+        <button class="tab" data-tab="table" role="tab">作弊表</button>
+      </nav>
+    </header>
+
+    <!-- Main Scroll Content -->
+    <main class="content">
+      <!-- Tab: SCAN -->
+      <section class="panel active" id="tab-scan">
+        <div class="card scan-card">
+          <div class="form-grid">
+            <label class="field span-2">
+              <span class="field-label">目标数值 / 特征码</span>
+              <input type="text" id="scanValue" class="mono" placeholder="例如 100 · 88.5 · Asuka · A1 B2 ?? D4" />
+            </label>
+            <label class="field hidden" id="scanMaxWrap">
+              <span class="field-label">上限 (Range Max)</span>
+              <input type="text" id="scanValueMax" class="mono" placeholder="例如 200" />
+            </label>
+            <label class="field">
+              <span class="field-label">类型</span>
+              <select id="scanType">
+                <option value="int32">Int32 (4B)</option>
+                <option value="int64">Int64 (8B)</option>
+                <option value="uint32">UInt32</option>
+                <option value="float">Float (F32)</option>
+                <option value="double">Double (F64)</option>
+                <option value="all_numeric">All Numeric</option>
+                <option value="int16">Int16 (2B)</option>
+                <option value="uint8">Byte (1B)</option>
+                <option value="string_utf8">String UTF-8</option>
+                <option value="string_utf16">String UTF-16</option>
+                <option value="aob">AoB Pattern</option>
+                <option value="bytes">Raw Bytes</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">模式</span>
+              <select id="scanMode">
+                <option value="exact">精确匹配 (exact)</option>
+                <option value="approx">近似浮点 (approx)</option>
+                <option value="range">范围 (range)</option>
+                <option value="unknown_initial">未知初始快照</option>
+                <option value="changed">已变化 (changed)</option>
+                <option value="unchanged">未变化 (unchanged)</option>
+                <option value="increased">增加了 (increased)</option>
+                <option value="decreased">减少了 (decreased)</option>
+                <option value="increased_by">增加指定值</option>
+                <option value="decreased_by">减少指定值</option>
+                <option value="greater_than">大于 (&gt;)</option>
+                <option value="less_than">小于 (&lt;)</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="opt-details">
+            <summary>高级选项（容差 · 对齐 · 模块限定 · 会话）</summary>
+            <div class="opt-grid">
+              <label class="field">
+                <span class="field-label">容差 Epsilon</span>
+                <input type="text" id="scanEpsilon" class="mono" value="0.01" />
+              </label>
+              <label class="field">
+                <span class="field-label">对齐字节 (0=自动)</span>
+                <input type="number" id="scanAlign" class="mono" value="0" min="0" max="16" />
+              </label>
+              <label class="field">
+                <span class="field-label">限定模块</span>
+                <input type="text" id="scanModule" class="mono" placeholder="留空扫全进程" />
+              </label>
+              <label class="field">
+                <span class="field-label">会话槽 Session</span>
+                <input type="text" id="scanSession" class="mono" value="default" />
+              </label>
+              <label class="check-row span-2">
+                <input type="checkbox" id="scanWritableOnly" checked />
+                <span>仅扫描可写内存页（AoB / 字符串自动放宽）</span>
+              </label>
+            </div>
+          </details>
+
+          <div class="btn-row">
+            <button class="btn primary" id="firstScanBtn">首次扫描</button>
+            <button class="btn cyan" id="nextScanBtn">再次筛选</button>
+            <button class="btn ghost icon-text" id="undoScanBtn" title="撤回上次筛选">撤销</button>
+          </div>
+
+          <div class="scan-stats hidden" id="scanStatsBar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">候选结果</span>
+            <div class="head-controls">
+              <button class="mini-filter active" data-rfilter="all">全部</button>
+              <button class="mini-filter" data-rfilter="module">仅模块</button>
+              <button class="mini-filter" data-rfilter="changed">仅变化</button>
+              <button class="mini-filter hidden" id="sendResultsBtn" title="将结果上下文发送给对话">发给助手</button>
+            </div>
+          </div>
+          <div class="results-wrap" id="scanResultsWrap">
+            <div class="empty-state">先附加进程，然后执行首次扫描</div>
+          </div>
+          <div class="pager hidden" id="scanPager">
+            <button class="chip-btn" id="prevPageBtn">上一页</button>
+            <span class="mono muted" id="pageInfo">1 / 1</span>
+            <button class="chip-btn" id="nextPageBtn">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: PROCESS -->
+      <section class="panel" id="tab-process">
+        <div class="card">
+          <div class="search-row">
+            <input type="text" id="procSearch" placeholder="过滤进程名或窗口标题..." />
+            <label class="toggle-chip">
+              <input type="checkbox" id="procWindowsOnly" checked />
+              <span>仅窗口</span>
+            </label>
+            <button class="btn ghost sm" id="procRefreshBtn">刷新</button>
+          </div>
+          <div class="proc-list" id="procList">
+            <div class="empty-state">加载进程中...</div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="modulesCard">
+          <div class="card-head">
+            <span class="card-title">已加载模块</span>
+            <span class="mono muted" id="modulesCount">0</span>
+          </div>
+          <div class="search-row compact">
+            <input type="text" id="modSearch" placeholder="筛选模块名..." />
+          </div>
+          <div class="mod-list" id="modList"></div>
+        </div>
+      </section>
+
+      <!-- Tab: MEMORY / POINTERS -->
+      <section class="panel" id="tab-memory">
+        <div class="card">
+          <div class="addr-bar">
+            <input type="text" id="memExpr" class="mono" placeholder="0xADDR / game.exe+0x12A0 / mod+0x10->0x8->0x20" />
+            <select id="memLen" class="w-auto">
+              <option value="64">64B</option>
+              <option value="128" selected>128B</option>
+              <option value="256">256B</option>
+              <option value="512">512B</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary sm" id="memDumpBtn">读取 Hex</button>
+            <button class="btn cyan sm" id="memPtrResolveBtn">解析指针链</button>
+            <button class="btn ghost sm" id="memPtrScanBtn">反向指针扫描</button>
+            <button class="btn ghost sm" id="memWatchBtn">盯值 2s</button>
+          </div>
+          <div class="inline-write">
+            <select id="memWriteType" class="w-auto">
+              <option value="int32">i32</option>
+              <option value="int64">i64</option>
+              <option value="uint32">u32</option>
+              <option value="float">f32</option>
+              <option value="double">f64</option>
+              <option value="string_utf8">utf8</option>
+              <option value="string_utf16">utf16</option>
+              <option value="bytes">hex</option>
+            </select>
+            <input type="text" id="memWriteVal" class="mono" placeholder="写入新值..." />
+            <label class="toggle-chip" title="临时解除只读/代码页保护">
+              <input type="checkbox" id="memUnprotect" />
+              <span>解保护</span>
+            </label>
+            <button class="btn primary sm" id="memWriteBtn">写入校验</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="memHexCard">
+          <div class="card-head">
+            <span class="card-title mono" id="memHexTitle">Hex Dump</span>
+            <button class="chip-btn hidden" id="sendMemBtn">发给助手</button>
+          </div>
+          <div class="hexdump" id="memHexView"></div>
+        </div>
+
+        <div class="card hidden" id="memExtraCard">
+          <div class="card-head">
+            <span class="card-title" id="memExtraTitle">分析结果</span>
+            <button class="chip-btn" id="memExtraCloseBtn">收起</button>
+          </div>
+          <div id="memExtraView"></div>
+        </div>
+      </section>
+
+      <!-- Tab: FREEZE -->
+      <section class="panel" id="tab-freeze">
+        <div class="card">
+          <div class="card-head">
+            <div class="row-gap">
+              <span class="card-title">锁值引擎</span>
+              <span class="state-pill off" id="freezeStatePill">IDLE</span>
+            </div>
+            <button class="chip-btn danger-soft" id="freezeClearBtn">清空全部</button>
+          </div>
+          <div class="form-grid">
+            <label class="field span-2">
+              <span class="field-label">地址 / 指针链</span>
+              <input type="text" id="frzAddr" class="mono" placeholder="0xADDR 或 mod.exe+0x10->0x4" />
+            </label>
+            <label class="field">
+              <span class="field-label">锁定值</span>
+              <input type="text" id="frzVal" class="mono" placeholder="9999" />
+            </label>
+            <label class="field">
+              <span class="field-label">类型</span>
+              <select id="frzType">
+                <option value="int32">int32</option>
+                <option value="int64">int64</option>
+                <option value="float">float</option>
+                <option value="double">double</option>
+                <option value="uint32">uint32</option>
+                <option value="uint8">uint8</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">间隔 (ms)</span>
+              <input type="number" id="frzInterval" class="mono" value="50" min="10" max="5000" />
+            </label>
+            <label class="field">
+              <span class="field-label">备注名</span>
+              <input type="text" id="frzLabel" placeholder="例如 锁定血量" />
+            </label>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="frzAddBtn">添加并锁定</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">当前冻结项</span>
+            <span class="mono muted" id="frzCountText">0 项</span>
+          </div>
+          <div id="freezeList">
+            <div class="empty-state">暂无锁定值</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: CHEAT TABLE -->
+      <section class="panel" id="tab-table">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">已保存作弊表 (.json / .CT)</span>
+            <button class="chip-btn" id="tblListRefreshBtn">刷新</button>
+          </div>
+          <div id="savedTablesList" class="saved-tables">
+            <div class="empty-state sm">暂无已保存表格</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">工作台条目</span>
+            <div class="row-gap">
+              <button class="chip-btn" id="tblAddEmptyBtn">+ 新增</button>
+              <button class="chip-btn cyan-soft" id="tblApplyBtn">一键应用</button>
+            </div>
+          </div>
+          <div id="tableEntriesList">
+            <div class="empty-state sm">可从扫描结果点「存表」或手动添加</div>
+          </div>
+          <div class="save-bar">
+            <input type="text" id="tblSaveName" class="mono" placeholder="table.json 或 table.CT" />
+            <button class="btn primary sm" id="tblSaveBtn">保存</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Inline Edit Modal -->
+    <div class="modal-backdrop hidden" id="editModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="card-title">修改并校验</span>
+          <button class="icon-btn sm" id="editCancelX">✕</button>
+        </div>
+        <div class="mono muted modal-addr" id="editAddrDisplay">0x0</div>
+        <div class="form-grid">
+          <label class="field span-2">
+            <span class="field-label">新数值</span>
+            <input type="text" id="editNewVal" class="mono" />
+          </label>
+          <label class="field">
+            <span class="field-label">类型</span>
+            <select id="editType">
+              <option value="int32">int32</option>
+              <option value="int64">int64</option>
+              <option value="uint32">uint32</option>
+              <option value="float">float</option>
+              <option value="double">double</option>
+              <option value="int16">int16</option>
+              <option value="uint8">uint8</option>
+              <option value="string_utf8">string_utf8</option>
+              <option value="string_utf16">string_utf16</option>
+              <option value="bytes">bytes</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">备注</span>
+            <input type="text" id="editLabel" placeholder="可选" />
+          </label>
+          <label class="check-row span-2">
+            <input type="checkbox" id="editFreezeAlso" />
+            <span>写入后同时加入冻结列表</span>
+          </label>
+        </div>
+        <div class="btn-row end">
+          <button class="btn ghost sm" id="editCancelBtn">取消</button>
+          <button class="btn primary sm" id="editConfirmBtn">写入并回读验证</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading & Toast -->
+    <div class="busy-bar hidden" id="busyBar"></div>
+    <div class="toast-stack" id="toastStack"></div>
+  </div>
+
+  <script>
+/*__INLINE_JS__*/
+  </script>
+</body>
+</html>

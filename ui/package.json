@@ -1,0 +1,13 @@
+{
+  "name": "ce-agent-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "esbuild": "^0.28.2"
+  }
+}

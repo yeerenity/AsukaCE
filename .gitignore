@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# UI build dependencies (compiled ce_agent/panel.html IS committed)
+ui/node_modules/
+
+# Local runtime state / scan dumps
+*.scan.bin
+*.undo.bin
+*.snap.bin
+*.meta.json
+undo_log.json
+freeze.json
+state.json
+sessions/
+snapshots/
+tables/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

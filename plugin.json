@@ -1,0 +1,18 @@
+{
+  "name": "ce-agent",
+  "displayName": "AsukaCE · Memory Toolkit",
+  "version": "0.1.0",
+  "description": "AsukaCE (ce-agent): Zero-dependency Windows Cheat Engine-style MCP server and EVA-02 tactical sidebar UI for local debugging and single-player offline games — multi-stage scan, AoB/string/float search, hexdump, watch, reverse pointer scan, verified writes with undo, freeze, and .json/.CT cheat tables.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "yeerenity",
+    "url": "https://github.com/yeerenity"
+  },
+  "homepage": "https://github.com/yeerenity/AsukaCE",
+  "repository": "https://github.com/yeerenity/AsukaCE",
+  "suggestedPrompts": [
+    "打开 CE-Agent 侧边栏并列出当前窗口进程",
+    "扫描目标进程中的指定数值，一步步筛选出真实地址并修改验证",
+    "对已定位的地址做指针扫描并保存成可复用的作弊表 (.json / .CT)"
+  ]
+}
