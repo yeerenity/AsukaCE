@@ -1,8 +1,8 @@
 <div align="center">
   <img src="assets/logo.svg" alt="AsukaCE Logo" width="124" height="124" />
   <h1>AsukaCE</h1>
-  <p><strong>Zero-dependency Windows Cheat Engine-style MCP Server, EVA-02 Tactical Sidebar UI & CLI for Antigravity</strong></p>
-  <p>让 AI 助手直接扫描、定位、校验、修改本地 Windows 进程内存，并自带 EVA-02 明日香配色交互侧边栏。</p>
+  <p><strong>Zero-dependency Windows Cheat Engine-style MCP Server, Interactive Sidebar UI & CLI for Antigravity</strong></p>
+  <p>让 AI 助手直接扫描、定位、校验、修改本地 Windows 进程内存，并自带轻量交互侧边栏。</p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-ff2e3b?style=flat-square" alt="Platform Windows" />
     <img src="https://img.shields.io/badge/Python-3.10%2B-ff9c2a?style=flat-square" alt="Python 3.10+" />
@@ -26,8 +26,8 @@
 
 - **Zero Runtime Dependencies（零运行时依赖）**：纯 Python 标准库 + `ctypes` Win32 绑定；侧边栏面板已预编译为离线单文件 HTML（`ce_agent/panel.html`），终端用户**无需安装 pip 包或 Node.js**。
 - **Agent-Native Results（AI 可直读、可串联、直接出结果）**：全部 **25 个 `ce_*` MCP 工具**同时返回结构化 `structuredContent` 与紧凑 JSON 文本，支持磁盘持久化扫描会话、前/后值与 `Δ` 变化量、错误原因与 `hint` 提示。
-- **EVA-02 Tactical Sidebar UI（二号机明日香配色侧边栏）**：
-  - 绯红（`#ff2e3b`）+ 战斗服琥珀橙（`#ff9c2a`）+ 四眼感应翠绿（`#20e38c`），自动适配 Antigravity 深色/浅色主题。
+- **Interactive Sidebar UI（交互侧边栏面板）**：
+  - 精致的高对比深/浅双色主题，自动适配 Antigravity 外观设置。
   - 顶边斜纹警戒条、呼吸状态灯、等宽 `tabular-nums` 十六进制排版、`00` 字节自动降噪。
   - 覆盖 **扫描 / 进程 / 内存与指针 / 冻结 / 作弊表** 5 个分页，支持 2s `Live` 无感刷新与**一键发回对话上下文**。
 - **Safe Modification（可验证、可回滚）**：每次写入自动保存原始字节至撤销日志，支持可选 `VirtualProtectEx` 临时解保护并还原、写入后回读校验并检测 `overwritten_immediately`，支持 `ce_undo_write` 一键恢复。
@@ -68,7 +68,7 @@ agy plugin install https://github.com/yeerenity/AsukaCE
 
 将本仓库复制到 `%USERPROFILE%\.gemini\config\plugins\ce-agent\`（或在仓库目录内执行 `agy plugin install .`），然后在 Antigravity 中重启/刷新 **MCP Servers**（**Plugins → Installed → AsukaCE · Memory Toolkit → MCP → ⋮ → Restart**）。
 
-### 3. 打开 EVA-02 侧边栏面板
+### 3. 打开侧边栏面板
 
 - 点击右侧辅助栏顶部的 **`+`** 菜单选择 **CE-Agent**，或在左侧栏直接打开 **CE-Agent**。
 - 或者直接在对话里说：*“打开 CE-Agent 侧边栏并列出当前窗口进程”*。
@@ -124,7 +124,7 @@ npm run build
 AsukaCE/
 ├── plugin.json                 # Antigravity 插件清单
 ├── mcp_config.json             # 可移植 MCP stdio 启动配置
-├── assets/logo.svg             # 二号机主题 1:1 矢量 Logo
+├── assets/logo.svg             # 1:1 矢量 Logo
 ├── skills/ce-agent-workflow/   # Agent 标准化工作流 SKILL.md
 ├── ce_agent/                   # 零依赖 Python 引擎 + MCP 服务 + 预编译 panel.html
 ├── ui/                         # 侧边栏 MCP App 源码与 esbuild 打包脚本

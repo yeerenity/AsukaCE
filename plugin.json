@@ -2,7 +2,7 @@
   "name": "ce-agent",
   "displayName": "AsukaCE · Memory Toolkit",
   "version": "0.1.0",
-  "description": "AsukaCE (ce-agent): Zero-dependency Windows Cheat Engine-style MCP server and EVA-02 tactical sidebar UI for local debugging and single-player offline games — multi-stage scan, AoB/string/float search, hexdump, watch, reverse pointer scan, verified writes with undo, freeze, and .json/.CT cheat tables.",
+  "description": "AsukaCE (ce-agent): Zero-dependency Windows Cheat Engine-style MCP server and interactive sidebar UI for local debugging and single-player offline games — multi-stage scan, AoB/string/float search, hexdump, watch, reverse pointer scan, verified writes with undo, freeze, and .json/.CT cheat tables.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "yeerenity",
